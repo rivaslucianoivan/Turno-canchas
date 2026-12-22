@@ -1,0 +1,153 @@
+name: turnocancha
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Falta el archivo .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta el archivo .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Falta el archivo .env}
+    ports:
+      # 127.0.0.1: accesible solo desde esta PC, no desde la red
+      - "127.0.0.1:${POSTGRES_PORT:-5440}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  pricing:
+    build:
+      context: ./apps/pricing
+      target: runtime
+    ports:
+      - "127.0.0.1:${PRICING_PORT:-8001}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./apps/api
+      target: runtime
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en el archivo .env}
+      PRICING_URL: http://pricing:8000
+    ports:
+      - "127.0.0.1:${API_PORT:-3001}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    depends_on:
+      db:
+        condition: service_healthy
+      pricing:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./apps/web
+      target: runtime
+    environment:
+      API_URL: http://api:3000
+      # En tu PC se usa HTTP. En un servidor con HTTPS, quitá esta línea.
+      COOKIE_SECURE: "false"
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Los servicios con perfil "tools" son tareas: se ejecutan a pedido y terminan.
+  migrate:
+    image: amacneil/dbmate:2
+    profiles: [tools]
+    command: ["--no-dump-schema", "up"]
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable
+    volumes:
+      - ./db/migrations:/db/migrations:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  seed:
+    image: postgres:18-alpine
+    profiles: [tools]
+    command: ["psql", "-v", "ON_ERROR_STOP=1", "-f", "/db/seeds/courts.sql"]
+    environment: &psql_env
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    volumes:
+      - ./db:/db:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db-test:
+    image: postgres:18-alpine
+    profiles: [tools]
+    command: ["psql", "-q", "-v", "ON_ERROR_STOP=1", "-f", "/db/tests/schema.test.sql"]
+    environment: *psql_env
+    volumes:
+      - ./db:/db:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  pricing-test:
+    build:
+      context: ./apps/pricing
+      target: test
+    profiles: [tools]
+
+  # Crea y migra una base aparte, para que las pruebas no toquen tus datos.
+  migrate-test:
+    image: amacneil/dbmate:2
+    profiles: [tools]
+    command: ["--no-dump-schema", "up"]
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/turnocancha_test?sslmode=disable
+    volumes:
+      - ./db/migrations:/db/migrations:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api-test:
+    build:
+      context: ./apps/api
+      target: test
+    profiles: [tools]
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/turnocancha_test
+      JWT_SECRET: clave-solo-para-pruebas-automaticas
+      PRICING_URL: http://pricing:8000
+    depends_on:
+      migrate-test:
+        condition: service_completed_successfully
+      pricing:
+        condition: service_healthy
+
+  web-test:
+    build:
+      context: ./apps/web
+      target: test
+    profiles: [tools]
+
+volumes:
+  db_data:

@@ -1,0 +1,84 @@
+.header {
+  background: var(--ink);
+  color: #fff;
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.5rem;
+  width: min(100% - 2rem, 68rem);
+  margin-inline: auto;
+}
+
+.brand {
+  padding-block: 0.75rem;
+  font-family: var(--condensed);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+}
+
+.nav a,
+.account a,
+.account button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-block: 3px solid transparent;
+  background: none;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nav a:hover,
+.account a:hover,
+.account button:hover {
+  text-decoration: underline;
+}
+
+.nav a[aria-current],
+.account a[aria-current] {
+  border-bottom-color: var(--ball);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-inline-start: auto;
+}
+
+.name {
+  max-width: 14rem;
+  overflow: hidden;
+  color: #b9c7c0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header :focus-visible {
+  outline-color: var(--ball);
+}
+
+/* En el celular, el menú baja a su propia línea. */
+@media (max-width: 44rem) {
+  .nav {
+    order: 1;
+    width: 100%;
+  }
+
+  .name {
+    max-width: 8rem;
+  }
+}

@@ -1,0 +1,23 @@
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #84938b;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}

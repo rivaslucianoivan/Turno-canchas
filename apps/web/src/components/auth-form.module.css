@@ -1,0 +1,11 @@
+.panel {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 24rem;
+  margin-inline: auto;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}

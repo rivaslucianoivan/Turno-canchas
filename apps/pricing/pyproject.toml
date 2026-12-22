@@ -1,0 +1,28 @@
+[project]
+name = "turnocancha-pricing"
+version = "0.1.0"
+description = "Servicio que calcula el precio de un turno"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi",
+    # Base de zonas horarias: no todos los sistemas la traen instalada.
+    "tzdata",
+    "uvicorn",
+]
+
+[dependency-groups]
+dev = ["httpx2", "pytest", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DTZ"]

@@ -1,0 +1,5 @@
+# Finales de línea iguales en Windows, Linux y los contenedores
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

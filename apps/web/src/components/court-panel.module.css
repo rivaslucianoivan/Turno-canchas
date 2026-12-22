@@ -1,0 +1,75 @@
+.panel {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  color: #fff;
+}
+
+.header[data-sport='football'] {
+  background: var(--football);
+}
+
+.header[data-sport='padel'] {
+  background: var(--padel);
+}
+
+.header svg {
+  flex: none;
+  width: 6.5rem;
+  opacity: 0.75;
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: 0.5rem;
+  padding: 1rem;
+  list-style: none;
+}
+
+.free,
+.taken {
+  display: grid;
+  justify-items: center;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid #84938b;
+  border-radius: var(--radius);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.free strong,
+.taken strong {
+  font-family: var(--condensed);
+  font-size: 1.5rem;
+}
+
+.free:hover {
+  border-color: var(--ink);
+  background: var(--ball);
+}
+
+.taken {
+  border-color: transparent;
+  background: var(--paper);
+  color: var(--ink-soft);
+}
+
+.taken strong {
+  font-weight: 600;
+  text-decoration: line-through;
+}
+
+.empty {
+  padding: 1rem;
+}

@@ -1,0 +1,28 @@
+.page {
+  display: grid;
+  /* minmax(0, ...) permite que la tira de días se desplace sin ensanchar la página. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.sports {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.sports a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border-block: 3px solid transparent;
+  text-decoration: none;
+}
+
+.sports a:hover {
+  text-decoration: underline;
+}
+
+.sports a[aria-current] {
+  border-bottom-color: var(--ink);
+  font-weight: 600;
+}
