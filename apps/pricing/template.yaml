@@ -1,0 +1,49 @@
+# Describe lo que se crea en AWS. SAM lo lee y crea, actualiza o borra todo junto.
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Servicio de precios de TurnoCancha
+
+Resources:
+  # La puerta de entrada: recibe los pedidos de internet y se los pasa a la función
+  PricingApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      # Es pública. Este límite evita que un abuso genere un gasto grande.
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 10 # pedidos por segundo
+        ThrottlingBurstLimit: 20 # pico momentáneo
+
+  PricingFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: app.lambda_handler.handler
+      Runtime: python3.14
+      # En Lambda, más memoria también es más procesador: arranca más rápido
+      MemorySize: 1024
+      Timeout: 10 # segundos
+      LoggingConfig:
+        LogGroup: !Ref PricingLogs
+      Events:
+        # Sin ruta ni método: recibe todos los pedidos y FastAPI decide
+        AnyRequest:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PricingApi
+    Metadata:
+      # Instala las versiones exactas de uv.lock
+      BuildMethod: python-uv
+      BuildProperties:
+        # Python ya queda compilado, y la función arranca más rápido
+        UvCompileBytecode: true
+
+  # Sin este bloque, AWS guardaría los registros para siempre
+  PricingLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+
+Outputs:
+  PricingUrl:
+    Description: Dirección del servicio, para usar como PRICING_URL
+    Value: !Sub "https://${PricingApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}"

@@ -1,0 +1,13 @@
+{
+  "version": "2.0",
+  "routeKey": "$default",
+  "rawPath": "/v1/quotes",
+  "rawQueryString": "",
+  "headers": { "content-type": "application/json", "host": "ejemplo.execute-api.sa-east-1.amazonaws.com" },
+  "requestContext": {
+    "http": { "method": "POST", "path": "/v1/quotes", "protocol": "HTTP/1.1", "sourceIp": "203.0.113.10" },
+    "stage": "$default"
+  },
+  "body": "{\"base_price\": \"40000.00\", \"starts_at\": \"2030-01-12T20:00:00-03:00\", \"booked_at\": \"2030-01-10T15:00:00-03:00\"}",
+  "isBase64Encoded": false
+}

@@ -25,7 +25,7 @@ jobs:
       # Si falla una, las demás terminan igual: así se ven todos los errores juntos
       fail-fast: false
       matrix:
-        tarea: [pricing-test, api-test, web-test]
+        tarea: [pricing-test, lambda-test, api-test, web-test]
     steps:
       - uses: actions/checkout@v7
         with:

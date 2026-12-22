@@ -4,7 +4,7 @@
 
 Sistema de reservas de canchas de fútbol y pádel. Los clientes ven los turnos libres con su precio, reservan y cancelan; el administrador maneja la agenda y las canchas. Es un proyecto de aprendizaje fullstack con Python y Node.js.
 
-> **Estado:** en desarrollo. Ya se puede usar completo en una PC. Falta el despliegue en AWS.
+> **Estado:** en desarrollo. Ya se puede usar completo en una PC. El servicio de precios está preparado para AWS Lambda y probado en el emulador oficial; falta publicarlo.
 
 ![Turnos de un sábado, con el precio de cada horario y los ocupados tachados](docs/capturas/inicio.png)
 
@@ -29,6 +29,7 @@ Sistema de reservas de canchas de fútbol y pádel. Los clientes ven los turnos 
 | Base de datos | PostgreSQL, migraciones en SQL | [db](db) |
 | Pruebas | pytest, Vitest, Supertest | En cada parte |
 | Integración continua | Docker, GitHub Actions | [.github/workflows](.github/workflows) |
+| Nube | AWS Lambda, API Gateway, AWS SAM | [template.yaml](apps/pricing/template.yaml) |
 
 ## Arquitectura
 
@@ -68,6 +69,7 @@ docker compose run --rm seed
 | `docker compose run --rm --build web-test` | Revisa estilo y tipos, y corre las pruebas unitarias de la web |
 | `docker compose run --rm --build api-test` | Revisa estilo y tipos, y corre las pruebas de la API en una base aparte |
 | `docker compose run --rm --build pricing-test` | Revisa el estilo y corre las pruebas del servicio de precios |
+| `docker compose run --rm --build lambda-test` | Arma el paquete para AWS Lambda y lo prueba en el emulador oficial, sin cuenta de AWS |
 | `docker compose up -d --build` | Aplica los cambios hechos en el código |
 | `docker compose exec db psql -U turnocancha turnocancha` | Abre una consola SQL (salís con `\q`) |
 | `docker compose down` | Apaga los servicios y conserva los datos |
@@ -79,6 +81,7 @@ En cada pull request y en cada cambio a `main`, [GitHub Actions](.github/workflo
 | Tarea | Qué comprueba |
 |---|---|
 | `pricing-test` | Estilo y pruebas del servicio de precios |
+| `lambda-test` | Que la plantilla de AWS sea válida y el paquete funcione en la imagen oficial de Lambda |
 | `api-test` | Estilo, tipos y pruebas de la API, con PostgreSQL y el servicio de precios reales |
 | `web-test` | Estilo, tipos y pruebas unitarias de la web |
 | `sistema-completo` | Que siguiendo este README el sistema arranque, la base cumpla sus reglas y la web muestre las canchas |
@@ -156,6 +159,23 @@ Devuelve el total y el detalle de cada ajuste:
 Los porcentajes se suman y se aplican sobre el precio base, según la hora local de la cancha.
 
 `POST /v1/quotes/batch` cotiza hasta 100 turnos de una cancha en un solo pedido.
+
+### En AWS
+
+El mismo código puede correr en AWS sin un servidor encendido:
+
+```mermaid
+flowchart LR
+    api["API principal"] -->|HTTPS| gateway["API Gateway"]
+    gateway -->|evento| mangum["Mangum"]
+    subgraph lambda ["Función Lambda"]
+        mangum --> app["FastAPI"]
+    end
+```
+
+- [template.yaml](apps/pricing/template.yaml) describe lo que se crea: la entrada pública, la función y sus registros.
+- [lambda_handler.py](apps/pricing/app/lambda_handler.py) conecta Lambda con FastAPI.
+- `PRICING_URL`, en el archivo `.env`, le indica a la API principal qué servicio de precios usar.
 
 ## Modelo de datos
 

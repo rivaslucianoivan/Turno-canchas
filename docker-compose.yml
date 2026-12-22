@@ -37,7 +37,8 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en el archivo .env}
-      PRICING_URL: http://pricing:8000
+      # Se puede reemplazar en .env por la dirección del servicio en AWS
+      PRICING_URL: ${PRICING_URL:-http://pricing:8000}
     ports:
       - "127.0.0.1:${API_PORT:-3001}:3000"
     healthcheck:
@@ -113,6 +114,13 @@ services:
     build:
       context: ./apps/pricing
       target: test
+    profiles: [tools]
+
+  # Arma el paquete de AWS Lambda y lo prueba en tu PC, sin cuenta de AWS.
+  lambda-test:
+    build:
+      context: ./apps/pricing
+      target: lambda-test
     profiles: [tools]
 
   # Crea y migra una base aparte, para que las pruebas no toquen tus datos.

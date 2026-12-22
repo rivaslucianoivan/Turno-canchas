@@ -26,7 +26,7 @@ Una migración ya publicada no se modifica: se agrega otra.
 
 ## Las reglas de precio no conocen HTTP
 
-`app/pricing.py` solo calcula, `app/schemas.py` valida los datos y `app/main.py` los conecta con FastAPI. Así las reglas se prueban sin levantar un servidor, y en la etapa 6 el mismo código puede correr en AWS Lambda.
+`app/pricing.py` solo calcula, `app/schemas.py` valida los datos y `app/main.py` los conecta con FastAPI. Así las reglas se prueban sin levantar un servidor, y el mismo código corre en un contenedor y en AWS Lambda.
 
 Los precios viajan como texto (`"56000.00"`) porque JSON no distingue decimales exactos y algunos lenguajes, como JavaScript, los leerían como `float`.
 
@@ -72,6 +72,20 @@ Las pruebas de punta a punta usan PostgreSQL y el servicio de precios de verdad,
 
 **Costo:** son más lentas que con reemplazos simulados.
 
+## Solo el servicio de precios va a Lambda
+
+Lambda ejecuta el código cuando llega un pedido y cobra por ese uso, sin un servidor encendido todo el tiempo. Se adapta bien al servicio de precios porque responde rápido y no guarda datos.
+
+La API principal mantiene conexiones abiertas con PostgreSQL. En Lambda cada copia de la función abriría las suyas y podría agotar las que admite la base, así que haría falta sumar otra pieza para administrarlas.
+
+**Costo:** si nadie la usó por un rato, la función tarda más en responder el primer pedido (arranque en frío).
+
+## El paquete lleva Python precompilado
+
+La API principal espera el precio hasta 2 segundos. En el emulador, con el procesador limitado a lo que Lambda asigna con 1024 MB, la función arrancó en 1,3 segundos con Python precompilado y en 3 sin precompilar. Por eso `UvCompileBytecode` está activado y una prueba controla que siga así.
+
+**Costo:** el paquete pesa más. La medición es local: el tiempo real en AWS todavía no se midió.
+
 ## GitHub ejecuta los mismos comandos que una PC
 
 El workflow no instala Node ni Python: usa `docker compose`, igual que el README. Así las versiones son las mismas en los dos lados y un error se puede repetir sin adivinar. Una de las tareas levanta el sistema completo desde cero, así que también avisa si las instrucciones del README dejan de funcionar.
@@ -83,6 +97,7 @@ El workflow solo tiene permiso para leer el código y no usa contraseñas reales
 ## Límites conocidos
 
 - No hay límite de intentos de inicio de sesión. Haría falta antes de publicarlo en internet.
+- En AWS, el servicio de precios sería público: no pide identificación. No expone datos privados, y API Gateway limita la cantidad de pedidos.
 - La sesión vence en una hora y no se renueva sola.
 - Los listados no tienen paginación.
 - La web tiene pruebas unitarias, pero no pruebas automáticas en un navegador. El recorrido completo se revisó a mano.

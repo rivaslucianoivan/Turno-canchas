@@ -5,6 +5,8 @@ description = "Servicio que calcula el precio de un turno"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi",
+    # Traduce los eventos de AWS Lambda a pedidos que FastAPI entiende.
+    "mangum",
     # Base de zonas horarias: no todos los sistemas la traen instalada.
     "tzdata",
     "uvicorn",

@@ -3,4 +3,6 @@
 !tests
 !pyproject.toml
 !uv.lock
+!template.yaml
+!lambda-test
 **/__pycache__
