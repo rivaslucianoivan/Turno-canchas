@@ -72,12 +72,19 @@ Las pruebas de punta a punta usan PostgreSQL y el servicio de precios de verdad,
 
 **Costo:** son más lentas que con reemplazos simulados.
 
+## GitHub ejecuta los mismos comandos que una PC
+
+El workflow no instala Node ni Python: usa `docker compose`, igual que el README. Así las versiones son las mismas en los dos lados y un error se puede repetir sin adivinar. Una de las tareas levanta el sistema completo desde cero, así que también avisa si las instrucciones del README dejan de funcionar.
+
+El workflow solo tiene permiso para leer el código y no usa contraseñas reales: toma los valores de `.env.example`.
+
+**Costo:** arma las imágenes de Docker en cada ejecución, y eso tarda más que instalar las herramientas directamente.
+
 ## Límites conocidos
 
 - No hay límite de intentos de inicio de sesión. Haría falta antes de publicarlo en internet.
 - La sesión vence en una hora y no se renueva sola.
 - Los listados no tienen paginación.
 - La web tiene pruebas unitarias, pero no pruebas automáticas en un navegador. El recorrido completo se revisó a mano.
-
 - Una cancha no puede cerrar después de medianoche.
-- La base no controla que la reserva esté dentro del horario de la cancha. Esa validación corresponde a la API (etapa 3).
+- La base no controla que la reserva esté dentro del horario de la cancha. Esa validación la hace la API.

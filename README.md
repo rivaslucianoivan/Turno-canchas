@@ -1,23 +1,41 @@
 # TurnoCancha
 
-Sistema de reservas de canchas de fútbol y pádel. Proyecto de aprendizaje fullstack con Python y Node.js.
+[![CI](https://github.com/rivaslucianoivan/Turno-canchas/actions/workflows/ci.yml/badge.svg)](https://github.com/rivaslucianoivan/Turno-canchas/actions/workflows/ci.yml)
 
-> **Estado:** en desarrollo. Ya se puede usar completo en una PC. Faltan la integración continua y el despliegue en AWS.
+Sistema de reservas de canchas de fútbol y pádel. Los clientes ven los turnos libres con su precio, reservan y cancelan; el administrador maneja la agenda y las canchas. Es un proyecto de aprendizaje fullstack con Python y Node.js.
 
-## Etapas
+> **Estado:** en desarrollo. Ya se puede usar completo en una PC. Falta el despliegue en AWS.
 
-- [x] 1. Repositorio, Docker y modelo de datos
-- [x] 2. Servicio de precios: FastAPI y pytest
-- [x] 3. API principal: NestJS (usuarios, canchas y reservas)
-- [x] 4. Web: Next.js, React y TypeScript
-- [ ] 5. Integración continua con GitHub Actions
-- [ ] 6. Servicio de precios en AWS Lambda y API Gateway
+![Turnos de un sábado, con el precio de cada horario y los ocupados tachados](docs/capturas/inicio.png)
 
-## Arquitectura prevista
+| Turnos en el celular | Confirmar una reserva | Mis reservas |
+|---|---|---|
+| ![Turnos de pádel en un celular](docs/capturas/celular-turnos.png) | ![Resumen del turno antes de confirmarlo](docs/capturas/celular-reservar.png) | ![Lista de reservas propias con el botón para cancelar](docs/capturas/celular-mis-reservas.png) |
+
+<details>
+<summary>Ver la agenda del administrador</summary>
+
+![Agenda de un día con horario, cancha, cliente y precio de cada reserva](docs/capturas/agenda.png)
+
+</details>
+
+## Tecnologías
+
+| Parte | Tecnologías | Carpeta |
+|---|---|---|
+| Web | Next.js, React, TypeScript, HTML y CSS | [apps/web](apps/web) |
+| API principal | Node.js, NestJS, TypeORM | [apps/api](apps/api) |
+| Servicio de precios | Python, FastAPI | [apps/pricing](apps/pricing) |
+| Base de datos | PostgreSQL, migraciones en SQL | [db](db) |
+| Pruebas | pytest, Vitest, Supertest | En cada parte |
+| Integración continua | Docker, GitHub Actions | [.github/workflows](.github/workflows) |
+
+## Arquitectura
 
 ```mermaid
 flowchart LR
-    web["Web<br/>Next.js"] -->|REST| api["API principal<br/>NestJS"]
+    browser["Navegador"] --> web["Web<br/>Next.js"]
+    web -->|REST| api["API principal<br/>NestJS"]
     api --> db[("PostgreSQL")]
     api -->|REST| pricing["Servicio de precios<br/>FastAPI"]
 ```
@@ -26,8 +44,15 @@ flowchart LR
 
 Necesitás [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
-1. Copiá `.env.example` como `.env` y cambiá la contraseña y `JWT_SECRET`.
-2. Levantá los servicios y prepará los datos:
+1. Descargá el proyecto y entrá a su carpeta:
+
+```
+git clone https://github.com/rivaslucianoivan/Turno-canchas.git
+cd Turno-canchas
+```
+
+2. Copiá `.env.example` como `.env` y cambiá la contraseña y `JWT_SECRET`.
+3. Levantá los servicios y prepará los datos:
 
 ```
 docker compose up -d --wait
@@ -35,7 +60,7 @@ docker compose run --rm migrate
 docker compose run --rm seed
 ```
 
-3. Entrá a <http://localhost:3000>.
+4. Entrá a <http://localhost:3000>.
 
 | Comando | Qué hace |
 |---|---|
@@ -46,6 +71,19 @@ docker compose run --rm seed
 | `docker compose up -d --build` | Aplica los cambios hechos en el código |
 | `docker compose exec db psql -U turnocancha turnocancha` | Abre una consola SQL (salís con `\q`) |
 | `docker compose down` | Apaga los servicios y conserva los datos |
+
+## Integración continua
+
+En cada pull request y en cada cambio a `main`, [GitHub Actions](.github/workflows/ci.yml) ejecuta estas tareas en paralelo, cada una en una máquina limpia:
+
+| Tarea | Qué comprueba |
+|---|---|
+| `pricing-test` | Estilo y pruebas del servicio de precios |
+| `api-test` | Estilo, tipos y pruebas de la API, con PostgreSQL y el servicio de precios reales |
+| `web-test` | Estilo, tipos y pruebas unitarias de la web |
+| `sistema-completo` | Que siguiendo este README el sistema arranque, la base cumpla sus reglas y la web muestre las canchas |
+
+Son los mismos comandos de la tabla anterior, así que un error se puede repetir en cualquier PC.
 
 ## Web
 
@@ -155,3 +193,12 @@ erDiagram
 ```
 
 La base impide que una cancha tenga dos reservas confirmadas que se superpongan, aunque lleguen al mismo tiempo. Los motivos de esta y otras elecciones están en [docs/decisiones.md](docs/decisiones.md).
+
+## Etapas
+
+- [x] 1. Repositorio, Docker y modelo de datos
+- [x] 2. Servicio de precios: FastAPI y pytest
+- [x] 3. API principal: NestJS (usuarios, canchas y reservas)
+- [x] 4. Web: Next.js, React y TypeScript
+- [x] 5. Integración continua con GitHub Actions
+- [ ] 6. Servicio de precios en AWS Lambda y API Gateway
